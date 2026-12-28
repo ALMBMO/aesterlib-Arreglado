@@ -22,6 +22,18 @@ jobs:
         run: |
           ls -la input || echo "No existe la carpeta input"
           test -f input/astemirlib.jar || (echo "Falta input/astemirlib.jar" && exit 1)
+          python3 - <<'EOF'
+          import zipfile
+          jar = 'input/astemirlib.jar'
+          try:
+              with zipfile.ZipFile(jar) as archive:
+                  bad = archive.testzip()
+                  if bad:
+                      raise zipfile.BadZipFile(f'entrada corrupta: {bad}')
+          except (zipfile.BadZipFile, OSError) as exc:
+              raise SystemExit(f'{jar} no es un archivo JAR/ZIP valido: {exc}')
+          print(f'{jar}: JAR valido')
+          EOF
 
       - name: Crear proyecto Gradle
         run: |
